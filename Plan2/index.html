@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>维语 ↔ 国语 语音翻译</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 浏览器不支持提示 -->
+    <div id="unsupportedBanner" class="unsupported-banner" style="display: none;">
+      <h3>⚠️ 浏览器不支持</h3>
+      <p>您的浏览器不支持语音功能，请使用 Chrome、Edge 或 Safari 浏览器以获得最佳体验。</p>
+    </div>
+
+    <!-- 首页 -->
+    <div id="homePage" class="page active">
+      <div class="header">
+        <div class="logo">🌐</div>
+        <h1 class="title">维语 ↔ 国语 语音翻译</h1>
+        <p class="subtitle">实时双向语音翻译助手</p>
+      </div>
+
+      <div class="feature-cards">
+        <button class="feature-card" onclick="startConversation()">
+          <div class="feature-icon">🎙️</div>
+          <span class="feature-title">实时对话</span>
+          <span class="feature-desc">自动识别语言并翻译</span>
+        </button>
+
+        <button class="feature-card" onclick="showHowItWorks()">
+          <div class="feature-icon">💡</div>
+          <span class="feature-title">使用方法</span>
+          <span class="feature-desc">查看操作指南</span>
+        </button>
+      </div>
+
+      <div class="setup-section">
+        <h2 class="section-title">对话设置</h2>
+
+        <div class="user-setup">
+          <div class="user-card">
+            <div class="user-avatar">
+              <span class="avatar-text">A</span>
+            </div>
+            <span class="user-label">用户 A</span>
+            <select id="userALang" class="language-select" onchange="updateCanStart()">
+              <option value="zh">🇨🇳 普通话</option>
+              <option value="ug">🇨🇳 维吾尔语</option>
+            </select>
+          </div>
+
+          <div class="exchange-icon" onclick="exchangeLanguages()">
+            <span>⇄</span>
+          </div>
+
+          <div class="user-card">
+            <div class="user-avatar user-b">
+              <span class="avatar-text">B</span>
+            </div>
+            <span class="user-label">用户 B</span>
+            <select id="userBLang" class="language-select" onchange="updateCanStart()">
+              <option value="zh">🇨🇳 普通话</option>
+              <option value="ug" selected>🇨🇳 维吾尔语</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-section">
+        <button id="startBtn" class="btn btn-primary btn-start" onclick="startConversation()">
+          <span class="btn-icon">🚀</span>
+          <span>开始对话</span>
+        </button>
+        <span id="hintText" class="hint" style="display: none;">请为两位用户选择不同的语言</span>
+      </div>
+
+      <div class="tips-section">
+        <h3 class="tips-title">💡 温馨提示</h3>
+        <div class="tip-item">
+          <span class="tip-dot">•</span>
+          <span class="tip-text">首次使用请授权录音权限</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-dot">•</span>
+          <span class="tip-text">建议在安静环境下使用</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-dot">•</span>
+          <span class="tip-text">说话清晰可以提高识别准确率</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 对话页 -->
+    <div id="conversationPage" class="page">
+      <div class="conversation-header">
+        <button class="back-btn" onclick="goBack()">
+          <span>←</span>
+          <span>返回</span>
+        </button>
+        <div class="conversation-title">实时翻译对话</div>
+        <div class="conversation-status">
+          <span class="status-indicator"></span>
+          <span id="connectionStatus">已连接</span>
+        </div>
+      </div>
+
+      <div class="status-bar" id="statusBar">
+        <span id="statusIcon"></span>
+        <span id="statusText" class="status-text">点击麦克风开始对话</span>
+      </div>
+
+      <div class="toolbar">
+        <button class="toolbar-btn" onclick="clearMessages()">
+          <span class="toolbar-icon">🗑️</span>
+          <span>清空</span>
+        </button>
+        <button id="autoModeBtn" class="toolbar-btn active" onclick="toggleAutoMode()">
+          <span class="toolbar-icon" id="modeIcon">🤖</span>
+          <span id="modeText">自动模式</span>
+        </button>
+        <button class="toolbar-btn" onclick="switchLanguage()">
+          <span class="toolbar-icon">🔄</span>
+          <span>切换</span>
+        </button>
+      </div>
+
+      <div class="messages-container" id="messagesContainer">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">💬</div>
+          <div class="empty-text">点击麦克风开始对话</div>
+        </div>
+        <div id="messagesList"></div>
+      </div>
+
+      <div class="recording-section">
+        <p class="recording-hint" id="recordingHint">
+          <span id="autoModeHint">自动模式下系统会持续监听语音</span>
+          <span id="manualModeHint" style="display: none;">按住麦克风按钮说话</span>
+        </p>
+        <button
+          id="recordBtn"
+          class="record-btn"
+          onmousedown="startRecording()"
+          onmouseup="stopRecording()"
+          ontouchstart="startRecording()"
+          ontouchend="stopRecording()"
+        >
+          <span class="record-icon">🎤</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认对话框 -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 class="modal-title" id="modalTitle">提示</h3>
+      <p class="modal-content" id="modalContent"></p>
+      <div class="modal-actions" id="modalActions">
+        <button class="modal-btn modal-btn-secondary" onclick="closeModal()">取消</button>
+        <button class="modal-btn modal-btn-primary" onclick="confirmModal()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用指南对话框 -->
+  <div id="guideModal" class="modal-overlay" onclick="closeGuide(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 class="modal-title">💡 使用方法</h3>
+      <div class="modal-content">
+        <p><strong>1. 设置语言</strong></p>
+        <p>在首页选择两位用户使用的语言（普通话或维吾尔语）</p>
+        <br>
+        <p><strong>2. 开始对话</strong></p>
+        <p>点击「开始对话」进入对话界面</p>
+        <br>
+        <p><strong>3. 自动模式</strong></p>
+        <p>系统会自动检测语音输入，无需手动操作</p>
+        <br>
+        <p><strong>4. 手动模式</strong></p>
+        <p>按住麦克风按钮说话，松开后自动处理</p>
+        <br>
+        <p><strong>5. 听取翻译</strong></p>
+        <p>翻译完成后系统会自动朗读翻译结果</p>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-primary" onclick="closeGuide()">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
